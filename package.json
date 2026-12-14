@@ -1,0 +1,12 @@
+{
+  "name": "fcfs-cpu-scheduling-simulator",
+  "version": "1.0.0",
+  "description": "Interactive FCFS CPU Scheduling Simulator with Convoy Effect Analyzer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Bella Espresso Bar — FCFS Café Simulator</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- CAFÉ AWNING, FAIRY LIGHTS & NEON OPEN SIGN -->
+    <header class="cafe-header">
+      <div class="fairy-lights">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="header-left">
+        <div class="cafe-badge">☕ Operating Systems Lab (26ECAC205) &bull; Interactive Simulation</div>
+        <h1>La Bella Espresso Bar — FCFS Queue Simulator</h1>
+        <div class="cafe-tagline">“Brewed strictly in order of arrival — zero cutting in line!”</div>
+        <p class="subtitle">Explore non-preemptive FIFO scheduling, compare Single-Core vs. Dual-Barista SMP, inspect side-by-side FCFS vs. SJF Gantt charts, and track live guest reviews.</p>
+      </div>
+      <div class="header-right-group">
+        <div class="cafe-reputation-card">
+          <div class="rep-label">Live Café Rating &amp; Tip Jar</div>
+          <div class="rep-values">
+            <span id="cafe-star-rating" class="star-score">★ 5.0</span>
+            <span class="rep-divider">|</span>
+            <span id="cafe-tip-jar" class="tip-score">💰 $0 Tips</span>
+          </div>
+        </div>
+        <div class="neon-sign-box">
+          <div class="neon-word">OPEN</div>
+          <div class="neon-sub" id="header-core-badge">1 Barista (Single-Core)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- COMPACT BARISTA CONCEPT SWITCHER -->
+    <section class="wizard-strip">
+      <div class="wizard-top">
+        <div>
+          <span class="eyebrow">Barista Orientation</span>
+          <h2 id="wizard-title">1. Non-Preemptive Counter Queue (FIFO)</h2>
+        </div>
+        <div class="step-pills">
+          <button type="button" class="step-pill-btn active" data-slide="0">1. How FCFS Works</button>
+          <button type="button" class="step-pill-btn" data-slide="1">2. Convoy Effect Demo</button>
+          <button type="button" class="step-pill-btn" data-slide="2">3. OS Formulas</button>
+        </div>
+      </div>
+
+      <div class="slide" id="slide-0">
+        <p>Guests step up to the counter in order of <strong>Arrival Time (AT)</strong>. Once a barista locks a portafilter into an espresso machine, that drink brews to 100% completion (<strong>Burst Time, BT</strong>) before the next hanging ticket is touched.</p>
+      </div>
+
+      <div class="slide hidden" id="slide-1">
+        <p>Slide Order #1's prep time (<span id="p1-bt-label" class="highlight">20</span> mins) to see how one giant frappe order blocks quick 2-minute espresso shots behind it:</p>
+        <input type="range" id="p1-burst-slider" min="5" max="30" value="20" style="width: 100%; margin-top: 0.4rem;">
+        <div class="counter-visualizer">
+          <div class="order-ticket heavy-order" id="truck">🧋 #1: 12 Blended Frappes</div>
+          <div class="order-ticket quick-cup">☕ #2: Espresso (2m)</div>
+          <div class="order-ticket quick-cup">🍵 #3: Cortado (2m)</div>
+        </div>
+      </div>
+
+      <div class="slide hidden" id="slide-2">
+        <div class="formula-inline-grid">
+          <div class="formula-chip">
+            <strong>Turnaround Time (Total Café Stay)</strong>
+            <code>TAT = Completion (CT) &minus; Arrival (AT)</code>
+          </div>
+          <div class="formula-chip">
+            <strong>Waiting Time (Counter Rail Wait)</strong>
+            <code>WT = Turnaround (TAT) &minus; Prep (BT)</code>
+          </div>
+          <div class="formula-chip">
+            <strong>Starvation-Free Bound</strong>
+            <code>WT &le; &Sigma; BT of orders ahead (0% Starvation)</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN SPLIT WORKSPACE: LEFT POS REGISTER | RIGHT LIVE CAFÉ FLOOR -->
+    <main class="cafe-workspace">
+      <!-- LEFT COLUMN: CAFÉ POS ORDER REGISTER -->
+      <aside class="card pos-column">
+        <span class="eyebrow">Counter POS Register</span>
+        <h2>Customer Drink Orders</h2>
+
+        <!-- SINGLE-CORE VS DUAL-CORE BARISTA SWITCH -->
+        <div class="core-mode-switch">
+          <span class="mode-title">Espresso Machines (CPU Cores):</span>
+          <div class="mode-btn-group">
+            <button type="button" class="mode-btn active" data-cores="1">1 Barista (Single-Core)</button>
+            <button type="button" class="mode-btn" data-cores="2">2 Baristas (Dual-Core SMP)</button>
+          </div>
+        </div>
+
+        <div class="chalkboard-menu">
+          <div class="chalkboard-title">
+            <span>Today's Espresso Menu</span>
+            <span style="font-size: 0.85rem; color: #d6bc9c;">Tap to add</span>
+          </div>
+          <div class="menu-grid">
+            <button type="button" class="btn-drink" data-drink="Espresso" data-bt="2">☕ Espresso <span class="time-tag">2m</span></button>
+            <button type="button" class="btn-drink" data-drink="Cappuccino" data-bt="4">🥛 Cappuccino <span class="time-tag">4m</span></button>
+            <button type="button" class="btn-drink" data-drink="Latte Combo" data-bt="6">🥐 Latte Combo <span class="time-tag">6m</span></button>
+            <button type="button" class="btn-drink" data-drink="12 Frappes" data-bt="18">🧋 12 Frappes <span class="time-tag">18m</span></button>
+          </div>
+        </div>
+
+        <span class="eyebrow" style="margin-bottom: 0.4rem;">Rush-Hour Presets</span>
+        <div class="presets-grid">
+          <button type="button" class="btn-chip active-preset" data-preset="simultaneousRush">⚡ Simultaneous Rush (0m)</button>
+          <button type="button" class="btn-chip" data-preset="frappeConvoy">🧋 Frappe Bottleneck</button>
+          <button type="button" class="btn-chip" data-preset="morningRush">🥐 Morning Rush</button>
+          <button type="button" class="btn-chip" data-preset="steadyFlow">☕ Smooth Flow</button>
+        </div>
+
+        <div class="pos-table-wrap">
+          <table id="process-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Ticket</th>
+                <th>AT</th>
+                <th>BT</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="process-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="pos-actions">
+          <button id="add-process-btn" class="btn btn-secondary">+ Add Custom Drink Ticket</button>
+          <button id="run-sim-btn" class="btn btn-primary">☕ Start Brewing Simulation &rarr;</button>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: LIVE ESPRESSO BAR FLOOR -->
+      <section class="floor-column">
+        <div class="card">
+          <span class="eyebrow">Live Espresso Bar Floor</span>
+          <h2>Barista Stations &amp; Hanging Order Rail</h2>
+
+          <!-- CAFÉ CLOCK, SCRUBBER & BELL -->
+          <div class="sim-player-bar">
+            <div class="player-top-row">
+              <div class="timer-display">
+                Café Clock: <span id="clock-tick" class="highlight-clock">0</span> min
+              </div>
+              <div class="sim-controls">
+                <button id="btn-play" class="btn btn-primary" style="padding: 0.48rem 1rem;">▶ Brew</button>
+                <button id="btn-step" class="btn btn-secondary" style="padding: 0.48rem 0.9rem;">Step ⏭</button>
+                <button id="btn-reset" class="btn btn-secondary" style="padding: 0.48rem 0.9rem;">↺ Reset</button>
+                <button id="btn-bell" class="btn-bell">🔔 Bell: ON</button>
+                <select id="sim-speed" class="select-dropdown">
+                  <option value="800">0.5x</option>
+                  <option value="400" selected>1.0x</option>
+                  <option value="150">2.0x</option>
+                </select>
+              </div>
+            </div>
+            <div class="scrubber-row">
+              <span>0m</span>
+              <input type="range" id="timeline-scrubber" min="0" max="10" value="0">
+              <span id="scrubber-max">10m</span>
+            </div>
+          </div>
+
+          <!-- HANGING ORDER RAIL (READY QUEUE) -->
+          <div class="rail-section">
+            <div class="queue-header-row">
+              <span class="box-title">Hanging Order Ticket Rail (FIFO Ready Queue)</span>
+              <div class="mood-legend">
+                <span class="legend-item calm">😌 0–3m (5★)</span>
+                <span class="legend-item uneasy">😐 4–8m (3★)</span>
+                <span class="legend-item frustrated">🥵 9m+ (1★)</span>
+              </div>
+            </div>
+            <div class="wooden-rail-bar"></div>
+            <div id="ready-queue" class="queue-container">
+              <span class="empty-hint">No tickets clipped on rail ☕</span>
+            </div>
+          </div>
+
+          <!-- ESPRESSO MACHINE STATIONS (1 OR 2 CORES) -->
+          <div class="stations-grid" id="stations-grid">
+            <!-- Core 1 -->
+            <div class="espresso-station" id="cpu-core-0">
+              <div class="machine-graphic">
+                <div class="pressure-gauge"><div class="gauge-needle"></div></div>
+                <div class="portafilter-spout"><div class="espresso-stream"></div></div>
+                <div class="glass-mug"><div class="coffee-fill" id="coffee-fill-0"></div></div>
+              </div>
+              <div class="station-info">
+                <div class="station-eyebrow">Barista #1 (CPU Core 1)</div>
+                <div id="core-state-0" class="core-label">BARISTA READY</div>
+                <div id="core-details-0" class="core-details">Waiting for order...</div>
+                <div class="brew-progress-track">
+                  <div class="brew-progress-bar" id="brew-progress-bar-0"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Core 2 (Hidden in Single-Core Mode) -->
+            <div class="espresso-station hidden" id="cpu-core-1">
+              <div class="machine-graphic">
+                <div class="pressure-gauge"><div class="gauge-needle"></div></div>
+                <div class="portafilter-spout"><div class="espresso-stream"></div></div>
+                <div class="glass-mug"><div class="coffee-fill" id="coffee-fill-1"></div></div>
+              </div>
+              <div class="station-info">
+                <div class="station-eyebrow">Barista #2 (CPU Core 2)</div>
+                <div id="core-state-1" class="core-label">BARISTA READY</div>
+                <div id="core-details-1" class="core-details">Waiting for order...</div>
+                <div class="brew-progress-track">
+                  <div class="brew-progress-bar" id="brew-progress-bar-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SERVED PICKUP COUNTER -->
+          <div class="pickup-counter-box">
+            <span class="pickup-label">🛎️ Served Pickup Counter:</span>
+            <div class="pickup-tray" id="pickup-tray">
+              <span class="empty-hint">No drinks served yet</span>
+            </div>
+          </div>
+
+          <!-- LIVE FCFS GANTT CHART -->
+          <div class="gantt-chart-wrapper">
+            <div class="gantt-title" id="gantt-core1-title">Barista #1 Prep Timeline (FCFS Live Gantt)</div>
+            <div class="gantt-chart" id="gantt-timeline"></div>
+            <div class="gantt-time-labels" id="gantt-labels"></div>
+
+            <!-- Core 2 Gantt (Shown in 2-Barista Mode) -->
+            <div id="gantt-core2-section" class="hidden" style="margin-top: 1.1rem;">
+              <div class="gantt-title">Barista #2 Prep Timeline (Core 2 Live Gantt)</div>
+              <div class="gantt-chart" id="gantt-timeline-2"></div>
+              <div class="gantt-time-labels" id="gantt-labels-2"></div>
+            </div>
+          </div>
+
+          <!-- KEY METRICS -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-title">Avg Wait (WT)</span>
+              <span class="metric-val" id="metric-avg-wt">0.0 m</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-title">Avg Stay (TAT)</span>
+              <span class="metric-val" id="metric-avg-tat">0.0 m</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-title">Utilization</span>
+              <span class="metric-val" id="metric-cpu-util">0%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-title">Throughput</span>
+              <span class="metric-val" id="metric-throughput">0.00 /m</span>
+            </div>
+          </div>
+
+          <!-- THERMAL RECEIPT TABLE -->
+          <div class="receipt-paper">
+            <div class="receipt-header-row">
+              <div>
+                <span class="eyebrow">Printed Café Receipt</span>
+                <strong style="font-size: 1.05rem;">Order Metrics, Guest Mood &amp; Review</strong>
+              </div>
+              <button id="copy-report-btn" class="btn btn-secondary" style="font-size: 0.78rem; padding: 0.4rem 0.85rem;">📋 Copy Summary</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table id="schedule-results-table">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Barista</th>
+                    <th>AT</th>
+                    <th>BT</th>
+                    <th>CT</th>
+                    <th>TAT</th>
+                    <th>WT</th>
+                    <th>Mood &amp; Review</th>
+                  </tr>
+                </thead>
+                <tbody id="results-rows"></tbody>
+              </table>
+            </div>
+            <div id="formula-inspector" class="formula-inspector-box hidden"></div>
+          </div>
+
+          <!-- STACKED DUAL GANTT & BENCHMARK: FCFS VS SJF -->
+          <div class="benchmark-container">
+            <span class="eyebrow">Side-by-Side Algorithm Comparison</span>
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 0.25rem;">Strict Counter Line (FCFS) vs. Quick-Order Express Lane (SJF)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-latte);">Compare how non-preemptive SJF reorders short drinks ahead of heavy orders (<strong id="bench-diff-wt">+0 min</strong> Convoy Penalty):</p>
+
+            <!-- Stacked Dual Gantt Timelines -->
+            <div class="dual-gantt-box">
+              <div class="dual-gantt-row">
+                <div class="dual-gantt-label">
+                  <span>1. FCFS Execution Order</span>
+                  <span id="bench-fcfs-wt-label" style="color: #b91c1c;">Avg WT: 0 min</span>
+                </div>
+                <div class="mini-gantt-track" id="dual-gantt-fcfs"></div>
+              </div>
+              <div class="dual-gantt-row">
+                <div class="dual-gantt-label">
+                  <span>2. SJF Optimal Order (Shortest Drink First)</span>
+                  <span id="bench-sjf-wt-label" style="color: #15803d;">Avg WT: 0 min</span>
+                </div>
+                <div class="mini-gantt-track" id="dual-gantt-sjf"></div>
+              </div>
+            </div>
+
+            <div class="starvation-proof" id="starvation-proof">
+              ✅ Starvation-Free Guarantee: Every order on the rail has a finite upper wait bound — 0% Starvation.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="gantt-tooltip" class="gantt-tooltip hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
